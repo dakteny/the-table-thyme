@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Site is a single-page restaurant ordering site at `/`; sections live in `src/components/site/`. Why: one scrollable page keeps ordering one tap away.
+- Menu data lives in `src/lib/menu.ts`, contact details and delivery fee in `src/lib/restaurant.ts`. Why: owner edits prices/details in one place.
+- Cart math and the order message are pure functions in `src/lib/cart.ts`, covered by `src/lib/cart.test.ts`. Why: totals must stay correct when prices change.
+- Orders are handed off via a prefilled WhatsApp link; there is no backend. Why: owner chose WhatsApp orders with pay-on-delivery.

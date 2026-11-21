@@ -1,23 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Toaster } from "@/components/ui/sonner";
+import { CartProvider } from "@/components/site/cart-context";
+import { CartSheet, MobileOrderBar } from "@/components/site/cart-sheet";
+import { Header } from "@/components/site/header";
+import { Hero } from "@/components/site/hero";
+import { MenuSection } from "@/components/site/menu-section";
+import { Story } from "@/components/site/story";
+import { Visit } from "@/components/site/visit";
+import { Footer } from "@/components/site/footer";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "Ember & Olive — African food delivery in Juba";
+const DESCRIPTION =
+  "Order charcoal-grilled shaiyah, Nile tilapia, jollof, kisra and more from Ember & Olive in Juba. Order on WhatsApp, pay cash or mobile money on delivery.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <CartProvider>
+      <Header />
+      <main>
+        <Hero />
+        <MenuSection />
+        <Story />
+        <Visit />
+      </main>
+      <Footer />
+      <CartSheet />
+      <MobileOrderBar />
+      <Toaster position="top-center" theme="dark" />
+    </CartProvider>
   );
 }
