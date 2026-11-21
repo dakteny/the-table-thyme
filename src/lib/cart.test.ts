@@ -33,7 +33,7 @@ describe("cart", () => {
 
   it("builds a WhatsApp message with items, total and pay-on-delivery", () => {
     const lines = addLine([], jollof);
-    const msg = buildOrderMessage("Ember & Olive", lines, {
+    const msg = buildOrderMessage("Dak Restaurant", lines, {
       name: "Akol",
       phone: "0920 111 222",
       method: "delivery",

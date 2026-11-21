@@ -1,3 +1,4 @@
+import dakLogo from "@/assets/dak-logo.png";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { itemCount } from "@/lib/cart";
@@ -11,8 +12,9 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border/40 bg-background/70 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <a href="#top" className="font-display text-xl font-semibold tracking-tight">
-          Ember <span className="text-primary">&amp;</span> Olive
+        <a href="#top" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight">
+          <img src={dakLogo} alt="" width={36} height={36} className="h-9 w-9" />
+          Dak <span className="text-primary">Restaurant</span>
         </a>
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
           <a href="#menu" className="transition-colors hover:text-foreground">Menu</a>

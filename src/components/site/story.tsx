@@ -25,7 +25,7 @@ export function Story() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Our story</p>
           <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">Cooked slow, over real fire.</h2>
           <p className="mt-6 text-lg text-muted-foreground">
-            Ember &amp; Olive began with a charcoal grill and recipes passed down at family tables
+            Dak Restaurant began with a charcoal grill and recipes passed down at family tables
             across South Sudan and East Africa. Every plate is cooked to order — smoky shaiyah,
             fish from the Nile, kisra made by hand.
           </p>

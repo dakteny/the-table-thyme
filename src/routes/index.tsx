@@ -9,9 +9,9 @@ import { Story } from "@/components/site/story";
 import { Visit } from "@/components/site/visit";
 import { Footer } from "@/components/site/footer";
 
-const TITLE = "Ember & Olive — African food delivery in Juba";
+const TITLE = "Dak Restaurant — African food delivery in Juba";
 const DESCRIPTION =
-  "Order charcoal-grilled shaiyah, Nile tilapia, jollof, kisra and more from Ember & Olive in Juba. Order on WhatsApp, pay cash or mobile money on delivery.";
+  "Order charcoal-grilled shaiyah, Nile tilapia, jollof, kisra and more from Dak Restaurant in Juba. Order on WhatsApp, pay cash or mobile money on delivery.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -1,6 +1,6 @@
 // Restaurant contact details and ordering rules. Placeholders until the owner supplies real ones.
 export const RESTAURANT = {
-  name: "Ember & Olive",
+  name: "Dak Restaurant",
   city: "Juba, South Sudan",
   address: "Ministries Road, near Juba Town, Juba",
   phoneDisplay: "+211 920 000 000",
