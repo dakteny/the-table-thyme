@@ -4,12 +4,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatSSP } from "@/lib/cart";
-import { CATEGORIES, MENU, type MenuCategory, type MenuItem } from "@/lib/menu";
+import { CATEGORIES, type MenuCategory, type MenuItem } from "@/lib/menu";
+import { useMenu } from "@/lib/use-menu";
 import { useCart } from "./cart-context";
 
 export function MenuSection() {
   const [active, setActive] = useState<MenuCategory | "All">("All");
-  const items = active === "All" ? MENU : MENU.filter((m) => m.category === active);
+  const { data: menu = [] } = useMenu();
+  const items = active === "All" ? menu : menu.filter((m) => m.category === active);
 
   return (
     <section id="menu" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">

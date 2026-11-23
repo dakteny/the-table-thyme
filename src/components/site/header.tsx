@@ -1,5 +1,7 @@
 import dakLogo from "@/assets/dak-logo.png";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useUser } from "@/hooks/use-user";
 import { Button } from "@/components/ui/button";
 import { itemCount } from "@/lib/cart";
 import { RESTAURANT } from "@/lib/restaurant";
@@ -8,6 +10,7 @@ import { useCart } from "./cart-context";
 export function Header() {
   const { lines, setOpen } = useCart();
   const count = itemCount(lines);
+  const { user } = useUser();
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border/40 bg-background/70 backdrop-blur-lg">
@@ -21,6 +24,13 @@ export function Header() {
           <a href="#story" className="transition-colors hover:text-foreground">Our story</a>
           <a href="#visit" className="transition-colors hover:text-foreground">Hours &amp; location</a>
         </nav>
+        <div className="flex items-center gap-2">
+        <Button asChild variant="glass" size="sm">
+          <Link to={user ? "/account" : "/auth"} aria-label={user ? "My account" : "Sign in"}>
+            <User />
+            <span className="hidden sm:inline">{user ? "Account" : "Sign in"}</span>
+          </Link>
+        </Button>
         <Button variant="hero" onClick={() => setOpen(true)} aria-label={`Open order, ${count} items`}>
           <ShoppingBag />
           <span className="hidden sm:inline">Your order</span>
@@ -30,6 +40,7 @@ export function Header() {
             </span>
           )}
         </Button>
+        </div>
       </div>
       <span className="sr-only">{RESTAURANT.name}</span>
     </header>

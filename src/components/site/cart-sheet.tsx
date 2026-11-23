@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/hooks/use-user";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +65,17 @@ export function CartSheet() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const { user } = useUser();
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("full_name, phone, address").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      setName((v) => v || data.full_name);
+      setPhone((v) => v || data.phone);
+      setAddress((v) => v || data.address);
+    });
+  }, [user]);
 
   const handleOpenChange = (o: boolean) => {
     setOpen(o);
@@ -81,6 +94,19 @@ export function CartSheet() {
     };
     const message = buildOrderMessage(RESTAURANT.name, lines, details);
     window.open(whatsappOrderUrl(RESTAURANT.whatsappNumber, message), "_blank", "noopener");
+    if (user) {
+      void supabase.from("orders").insert({
+        user_id: user.id,
+        items: lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
+        method,
+        payment,
+        customer_name: details.name,
+        phone: details.phone,
+        address: details.address ?? null,
+        notes: details.notes ?? null,
+        total: orderTotal(lines, method),
+      });
+    }
     clear();
     setStep("sent");
   };

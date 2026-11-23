@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/site/cart-context";
 import { CartSheet, MobileOrderBar } from "@/components/site/cart-sheet";
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
+import { Recommender } from "@/components/site/recommender";
 import { MenuSection } from "@/components/site/menu-section";
 import { Story } from "@/components/site/story";
 import { Visit } from "@/components/site/visit";
@@ -33,6 +34,7 @@ function Index() {
       <Header />
       <main>
         <Hero />
+        <Recommender />
         <MenuSection />
         <Story />
         <Visit />
