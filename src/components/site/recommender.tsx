@@ -27,10 +27,9 @@ export function Recommender() {
       const r = await recommend({
         data: {
           prefs,
-          menu: menu.map(({ id, name, description, category, price }) => ({ id, name, description, category, price })),
         },
       });
-      if (r.error) toast.error(r.error);
+      if (r.error) { toast.error(r.error); return; }
       setResults(r.items);
     } catch {
       toast.error("We couldn't get suggestions right now. Please try again.");
@@ -41,27 +40,26 @@ export function Recommender() {
 
   return (
     <section id="for-you" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
-      <div className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-10">
+      <div className="border-y border-border py-8 sm:py-10">
         <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
           <Sparkles className="h-4 w-4" /> Not sure what to order?
         </p>
         <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Tell us what you like</h2>
-        <p className="mt-2 max-w-lg text-muted-foreground">
-          Describe your tastes, diet or allergies and we'll suggest dishes from our menu.
-        </p>
+        <p className="mt-2 max-w-lg text-sm text-muted-foreground">For allergies, confirm ingredients and preparation with the restaurant before ordering.</p>
         <form onSubmit={submit} className="mt-6 space-y-3">
           <Textarea
             value={prefs}
             maxLength={500}
             onChange={(e) => setPrefs(e.target.value)}
             placeholder="e.g. vegetarian, not too spicy, something filling"
+            required
             aria-label="Your tastes or dietary needs"
           />
           <div className="flex flex-wrap items-center gap-2">
             {EXAMPLES.map((ex) => (
-              <button key={ex} type="button" onClick={() => setPrefs(ex)} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-primary/60 hover:text-foreground">
+              <Button variant="ghost" size="sm" key={ex} type="button" onClick={() => setPrefs(ex)} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-primary/60 hover:text-foreground">
                 {ex}
-              </button>
+              </Button>
             ))}
             <Button type="submit" variant="hero" className="ml-auto" disabled={busy}>
               <Sparkles /> {busy ? "Thinking…" : "Suggest dishes"}

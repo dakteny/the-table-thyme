@@ -32,6 +32,10 @@ use the editor.
 ## Project rules
 
 - Site is a single-page restaurant ordering site at `/`; sections live in `src/components/site/`. Why: one scrollable page keeps ordering one tap away.
-- Menu data lives in `src/lib/menu.ts`, contact details and delivery fee in `src/lib/restaurant.ts`. Why: owner edits prices/details in one place.
+- Menu records live in `public.menu_items`; `src/lib/menu.ts` provides initial display data and `menu-images.ts` maps photo keys. Why: staff edits update the public menu and recommendations together.
+- Contact details and delivery fee live in `src/lib/restaurant.ts`; keep order-validation fees synchronized. Why: checkout and stored totals must agree.
 - Cart math and the order message are pure functions in `src/lib/cart.ts`, covered by `src/lib/cart.test.ts`. Why: totals must stay correct when prices change.
-- Orders are handed off via a prefilled WhatsApp link; there is no backend. Why: owner chose WhatsApp orders with pay-on-delivery.
+- Orders are handed off via WhatsApp, with signed-in order snapshots saved in Lovable Cloud. Why: retain pay-on-receipt ordering while enabling customer history and staff review.
+- Account and staff pages live under `_authenticated`; roles are protected in `public.user_roles` with database-enforced access. Why: customers cannot assign privileges or read another customer’s details.
+- One root AuthProvider owns auth-state subscriptions and cache teardown. Why: sign-out cannot retain private data.
+- AI recommendations use the Gateway SDK in a server function reading available menu records; filter model results to those IDs. Why: recommendations cannot invent dishes or trust a client-supplied menu.

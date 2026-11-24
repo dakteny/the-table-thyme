@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useUser } from "@/hooks/use-user";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -36,15 +37,10 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const { user, ready } = useUser();
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/account", replace: true });
-    });
-    const { data } = supabase.auth.onAuthStateChange((e, s) => {
-      if (e === "SIGNED_IN" && s) navigate({ to: "/account", replace: true });
-    });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
+    if (ready && user) void navigate({ to: "/account", replace: true });
+  }, [ready, user, navigate]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -54,7 +50,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/account", data: { full_name: name } },
+          options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: name } },
         });
         if (error) throw error;
         toast.success("Check your email to confirm your account.");
@@ -96,7 +92,7 @@ function AuthPage() {
             <Button
               type="button"
               onClick={google}
-              className="w-full rounded-full border border-[#8E918F] bg-[#131314] text-[#E3E3E3] hover:bg-[#131314]/90"
+              className="google-sign-in w-full rounded-full"
             >
               <GoogleLogo />
               Continue with Google
@@ -110,17 +106,17 @@ function AuthPage() {
           {mode === "signup" && (
             <div className="space-y-2">
               <Label htmlFor="name">Your name</Label>
-              <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+              <Input id="name" maxLength={100} required value={name} onChange={(e) => setName(e.target.value)} />
             </div>
           )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" maxLength={255} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           {mode !== "forgot" && (
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} maxLength={128} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
           )}
           <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy}>
@@ -130,11 +126,11 @@ function AuthPage() {
         <div className="flex justify-between text-sm text-muted-foreground">
           {mode === "signin" ? (
             <>
-              <button className="hover:text-foreground" onClick={() => setMode("signup")}>Create an account</button>
-              <button className="hover:text-foreground" onClick={() => setMode("forgot")}>Forgot password?</button>
+              <Button variant="link" className="h-auto p-0" onClick={() => setMode("signup")}>Create an account</Button>
+              <Button variant="link" className="h-auto p-0" onClick={() => setMode("forgot")}>Forgot password?</Button>
             </>
           ) : (
-            <button className="hover:text-foreground" onClick={() => setMode("signin")}>Back to sign in</button>
+            <Button variant="link" className="h-auto p-0" onClick={() => setMode("signin")}>Back to sign in</Button>
           )}
         </div>
       </div>

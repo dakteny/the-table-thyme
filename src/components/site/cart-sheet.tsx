@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/hooks/use-user";
+import { toast } from "sonner";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,6 +67,7 @@ export function CartSheet() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const { user } = useUser();
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -82,8 +84,9 @@ export function CartSheet() {
     if (!o) setTimeout(() => setStep((s) => (s === "sent" ? "cart" : s)), 300);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!lines.length || sending || !name.trim() || !phone.trim() || (method === "delivery" && !address.trim())) return;
     const details: OrderDetails = {
       name: name.trim(),
       phone: phone.trim(),
@@ -93,9 +96,11 @@ export function CartSheet() {
       ...(notes.trim() ? { notes } : {}),
     };
     const message = buildOrderMessage(RESTAURANT.name, lines, details);
-    window.open(whatsappOrderUrl(RESTAURANT.whatsappNumber, message), "_blank", "noopener");
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    setSending(true);
     if (user) {
-      void supabase.from("orders").insert({
+      const { error } = await supabase.from("orders").insert({
         user_id: user.id,
         items: lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
         method,
@@ -106,7 +111,17 @@ export function CartSheet() {
         notes: details.notes ?? null,
         total: orderTotal(lines, method),
       });
+      if (error) {
+        popup?.close();
+        setSending(false);
+        toast.error("Your order couldn't be saved. Refresh the menu if prices changed, then try again.");
+        return;
+      }
     }
+    const url = whatsappOrderUrl(RESTAURANT.whatsappNumber, message);
+    if (popup) popup.location.href = url;
+    else window.location.href = url;
+    setSending(false);
     clear();
     setStep("sent");
   };
@@ -116,7 +131,7 @@ export function CartSheet() {
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b border-border p-6">
           <SheetTitle className="font-display text-2xl">
-            {step === "details" ? "Your details" : step === "sent" ? "Order sent" : "Your order"}
+            {step === "details" ? "Your details" : step === "sent" ? "Ready for WhatsApp" : "Your order"}
           </SheetTitle>
           <SheetDescription>
             {step === "details"
@@ -206,7 +221,7 @@ export function CartSheet() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Your name</Label>
-                <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+                <Input id="name" maxLength={100} required value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone number</Label>
@@ -273,7 +288,7 @@ export function CartSheet() {
                 <Button type="button" variant="glass" size="xl" onClick={() => setStep("cart")}>
                   Back
                 </Button>
-                <Button type="submit" variant="whatsapp" size="xl" className="flex-1">
+                <Button type="submit" disabled={sending} variant="whatsapp" size="xl" className="flex-1">
                   Send order on WhatsApp
                 </Button>
               </div>

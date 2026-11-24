@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,12 @@ type Item = { name: string; qty: number };
 
 function Account() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState("");
   const [owner, setOwner] = useState(false);
   const [form, setForm] = useState({ full_name: "", phone: "", address: "" });
+  const [loaded, setLoaded] = useState(false);
   const [orders, setOrders] = useState<Tables<"orders">[]>([]);
 
   useEffect(() => {
@@ -47,17 +50,21 @@ function Account() {
       const { data: o } = await supabase
         .from("orders").select("*").eq("user_id", u.user.id).order("created_at", { ascending: false });
       setOrders(o ?? []);
+      setLoaded(true);
     })();
   }, []);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (!userId) return;
     const { error } = await supabase.from("profiles").upsert({ id: userId, ...form, updated_at: new Date().toISOString() });
     if (error) toast.error(error.message);
     else toast.success("Details saved");
   };
 
   const signOut = async () => {
+    await qc.cancelQueries();
+    qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
@@ -77,22 +84,23 @@ function Account() {
         </div>
       </div>
 
-      <form onSubmit={save} className="mt-8 space-y-4 rounded-xl border border-border p-6">
+      <form onSubmit={save} className="mt-8 space-y-4 border-b border-border pb-8">
+        <fieldset disabled={!loaded} className="space-y-4">
         <h2 className="font-display text-xl">Delivery details</h2>
-        <p className="text-sm text-muted-foreground">We fill these in for you when you order.</p>
         <div className="space-y-2">
           <Label htmlFor="n">Name</Label>
-          <Input id="n" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          <Input id="n" maxLength={100} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="p">Phone number</Label>
-          <Input id="p" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <Input id="p" type="tel" maxLength={40} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="a">Delivery address</Label>
-          <Textarea id="a" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          <Textarea id="a" maxLength={500} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
         </div>
-        <Button type="submit" variant="hero">Save details</Button>
+        <Button type="submit" variant="hero">{loaded ? "Save details" : "Loading details…"}</Button>
+        </fieldset>
       </form>
 
       <section className="mt-8">
